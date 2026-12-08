@@ -2,14 +2,16 @@
 
 Desired state for every testing PPA:
 
-* processors include every architecture the series offers on PPA builders
-  (except restricted ones the PPA has not been granted, which are reported);
+* processors include every architecture the series offers on PPA builders,
+  whether unrestricted or restricted;
 * ``proposed`` baseline: main-archive dependency on the ``Proposed`` pocket;
 * ``updates`` baseline: no main-archive override (Launchpad's default,
   ``Updates``), or an explicit ``Updates`` dependency.
 
-Existing PPAs are reused, never deleted or replaced.  Processors are only
-added, never removed.
+If a restricted architecture (e.g. amd64v3) has not been granted to the PPA
+by Launchpad admins, it will be listed as unavailable and the configuration
+will be reported as a failure. Only Launchpad admins can enable restricted
+processors.
 """
 
 from __future__ import annotations
@@ -76,13 +78,13 @@ def plan_reconcile(
     if state is None:
         return ReconcilePlan(
             create=True,
-            architectures=tuple(a.name for a in available if not a.restricted),
+            architectures=tuple(a.name for a in available),
             set_architectures=False,
             remove_dependency=False,
             add_pocket=pocket,
             unavailable=tuple(a.name for a in available if a.restricted),
         )
-    wanted = {a.name for a in available if not a.restricted or a.name in state.enabled_restricted}
+    wanted = {a.name for a in available}
     unavailable = tuple(
         a.name for a in available if a.restricted and a.name not in state.enabled_restricted
     )
@@ -102,7 +104,7 @@ def plan_reconcile(
 def verify_state(target: PpaTarget, state: PpaState, available: list[Architecture]) -> list[str]:
     """Problems that remain with a PPA's configuration."""
     problems = []
-    wanted = {a.name for a in available if not a.restricted or a.name in state.enabled_restricted}
+    wanted = {a.name for a in available}
     missing = sorted(wanted - state.processors)
     if missing:
         problems.append(f"architectures not enabled: {', '.join(missing)}")

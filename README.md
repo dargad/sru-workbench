@@ -247,11 +247,12 @@ dependencies come from. Uploads to both PPAs still target the plain series,
 e.g. `noble`.
 
 **Architectures.** sru asks Launchpad which architectures the series offers on
-PPA (virtualized) builders and enables all of them. For example, resolute
-includes `amd64v3` and noble does not. It does not use ppa-dev-tools'
-hard-coded `--all-arches` list. Restricted processors the PPA hasn't been
-granted are reported, because only Launchpad admins can enable them. Any
-architecture still missing after configuration is reported as a failure.
+PPA (virtualized) builders and enables all of them, including restricted ones
+(e.g. amd64v3). It does not use ppa-dev-tools' hard-coded `--all-arches` list.
+If a restricted processor has not been granted to the PPA by Launchpad admins,
+it is listed as unavailable and configuration is reported as a failure, since
+only Launchpad admins can enable restricted processors. All explicitly listed
+architectures in the PPA command will be attempted on creation.
 
 **Repeatable.** Existing PPAs are reused and reconciled: missing architectures
 are added (enabled ones are never removed), and a wrong main-archive

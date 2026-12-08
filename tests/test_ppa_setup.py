@@ -30,7 +30,9 @@ def test_plan_new_ppa_reports_restricted_arches():
     available = [*ARCHES, Architecture("amd64v3", restricted=True)]
     plan = plan_reconcile(target(), None, available)
     assert plan.create and plan.add_pocket == "proposed"
-    assert plan.architectures == ALL
+    # All architectures including restricted ones are included in the PPA creation
+    assert set(plan.architectures) == set(ALL) | {"amd64v3"}
+    # But amd64v3 is reported as unavailable since the PPA hasn't been granted it yet
     assert plan.unavailable == ("amd64v3",)
     assert plan_reconcile(target("updates"), None, ARCHES).add_pocket is None
 
