@@ -221,11 +221,11 @@ class PpaProvisioner:
 
     def destroy(self, target: PpaTarget, dry_run: bool = False) -> TargetOutcome:
         """Remove a PPA from Launchpad.
-        
+
         Args:
             target: The PPA to destroy
             dry_run: If True, show what would be done without doing it
-            
+
         Returns:
             TargetOutcome with status of the destruction attempt
         """
@@ -237,33 +237,33 @@ class PpaProvisioner:
     def _destroy(self, target: PpaTarget, dry_run: bool) -> TargetOutcome:
         """Implementation of destroy operation."""
         state = self.lp.get_ppa(target.owner, target.name)
-        
+
         outcome = TargetOutcome(
             target,
             TargetStatus.UNCHANGED,
             actions=[format_command(self.tools.destroy_command(target))],
         )
-        
+
         if state is None:
             outcome.status = TargetStatus.UNCHANGED
             outcome.problems = ["PPA does not exist"]
             return outcome
-        
+
         if dry_run:
             outcome.status = TargetStatus.PLANNED
             return outcome
-        
+
         res = self.tools.run(self.tools.destroy_command(target))
         if not res.ok:
             outcome.status = TargetStatus.FAILED
             outcome.problems = [f"ppa destroy exited with {res.returncode}"]
             return outcome
-        
+
         final = self.lp.get_ppa(target.owner, target.name)
         if final is not None:
             outcome.status = TargetStatus.FAILED
             outcome.problems = ["PPA still exists after destroy"]
         else:
             outcome.status = TargetStatus.UNCHANGED  # Destroyed
-        
+
         return outcome
