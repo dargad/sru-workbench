@@ -240,3 +240,91 @@ def test_cli_missing_ppa_dev_tools(workspace, invoke, runner):
     result = invoke(["ppa", "create"], workspace)
     assert result.exit_code == ExitCode.DEPENDENCY
     assert "snap install ppa-dev-tools" in result.output
+
+
+# ---------------------------------------------------------------- DESTROY
+
+
+def test_destroy_existing_ppa(provisioner, lp, runner):
+    t = target()
+    # Create the PPA first
+    lp.add("tester", t.name)
+    assert lp.get_ppa("tester", t.name) is not None
+
+    outcome = provisioner.destroy(t)
+    assert outcome.status is TargetStatus.UNCHANGED  # Destroyed
+    [cmd] = runner.commands("ppa")
+    assert cmd == ("ppa", "destroy", t.address)
+    assert lp.get_ppa("tester", t.name) is None
+
+
+def test_destroy_nonexistent_ppa(provisioner, runner):
+    t = target()
+    outcome = provisioner.destroy(t)
+    assert outcome.status is TargetStatus.UNCHANGED
+    assert "does not exist" in outcome.problems[0]
+    assert runner.commands("ppa") == []
+
+
+def test_destroy_failure(provisioner, lp, runner):
+    t = target()
+    lp.add("tester", t.name)
+    runner.on(("ppa", "destroy"), lambda a, c: 1)
+    outcome = provisioner.destroy(t)
+    assert outcome.status is TargetStatus.FAILED
+    assert "ppa destroy exited with 1" in outcome.problems
+
+
+def test_destroy_dry_run(provisioner, lp, runner):
+    t = target()
+    lp.add("tester", t.name)
+    outcome = provisioner.destroy(t, dry_run=True)
+    assert outcome.status is TargetStatus.PLANNED
+    assert runner.commands("ppa") == []
+    assert "ppa destroy" in outcome.actions[0]
+
+
+def test_cli_ppa_clean_removes_ppas(workspace, invoke, lp, runner):
+    lp.install_ppa_tool(runner)
+    # Create PPAs first
+    result = invoke(["ppa", "create"], workspace / "n")
+    assert result.exit_code == 0
+
+    names = {n for _, n in lp.ppas}
+    assert len(names) > 0
+
+    # Clean them
+    result = invoke(["ppa", "clean"], workspace / "n")
+    assert result.exit_code == 0, result.output
+    assert lp.ppas == {}
+
+
+def test_cli_ppa_clean_dry_run(workspace, invoke, lp, runner):
+    lp.install_ppa_tool(runner)
+    # Create PPAs first
+    result = invoke(["ppa", "create"], workspace / "n")
+    assert result.exit_code == 0
+    created = {n for _, n in lp.ppas}
+    assert len(created) > 0
+
+    # Dry run clean
+    result = invoke(["ppa", "clean", "--dry-run"], workspace / "n")
+    assert result.exit_code == 0
+    assert "would run: ppa destroy" in result.output
+    # PPAs still exist
+    assert {n for _, n in lp.ppas} == created
+
+
+def test_cli_ppa_clean_single_release(workspace, invoke, lp, runner):
+    lp.install_ppa_tool(runner)
+    result = invoke(["ppa", "create"], workspace)
+    assert result.exit_code == 0
+
+    # Clean only one release
+    result = invoke(["ppa", "clean", "--release", "n"], workspace)
+    assert result.exit_code == 0
+
+    names = {n for _, n in lp.ppas}
+    # Should have removed noble PPAs, kept jammy
+    assert all("noble" not in n for n in names)
+    assert any("jammy" in n for n in names)

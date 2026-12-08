@@ -153,9 +153,16 @@ class FakeLaunchpad:
                 if (owner, name) in self.ppas:
                     return 73
                 self.add(owner, name)
+            elif sub == "destroy":
+                owner, name = ident.removeprefix("ppa:").split("/")
+                if (owner, name) not in self.ppas:
+                    return 1  # PPA does not exist
+                del self.ppas[(owner, name)]
             else:
                 owner, name = ident.removeprefix("ppa:").split("/")
-            state = self.ppas[(owner, name)]
+            state = self.ppas.get((owner, name))
+            if state is None:
+                return 0  # Destroyed
             arches = opt(args, "--arches")
             if arches:
                 procs = frozenset(arches.split(",")) - self.ignore_arches

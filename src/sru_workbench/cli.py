@@ -422,5 +422,66 @@ def ppa_upload(ctx, changes, baseline, lp_bug, release, owner, force, dry_run):
     _exit_for(len(failed), len(results))
 
 
+@ppa.command("clean")
+@click.option("--package", "-p", help="Source package (default: workspace).")
+@click.option(
+    "--release", "-r", "releases", multiple=True, help="Release(s) (default: all configured)."
+)
+@click.option(
+    "--lp", "lp_bug", type=click.IntRange(min=1), help="Launchpad bug (default: workspace)."
+)
+@click.option("--owner", help="Launchpad person or team owning the PPAs.")
+@click.option("--dry-run", is_flag=True, help="Show what would be deleted without deleting.")
+@click.pass_context
+def ppa_clean(ctx, package, releases, lp_bug, owner, dry_run):
+    """Remove release and proposed baseline PPAs for each release.
+    
+    This permanently deletes the PPAs from Launchpad. Use with caution.
+    """
+    svc = _services(ctx)
+    catalog = svc.catalog()
+    ws = Workspace.discover(svc.cwd, catalog)
+    if ws and not dry_run:
+        ws = _lock_workspace(ctx, ws, catalog)
+    pkg = resolve_package(package, ws)
+    bug = resolve_lp_bug(lp_bug, ws)
+    selected = resolve_releases(releases, ws, catalog)
+    require_tools(svc.runner, ["ppa"])
+    lp = svc.launchpad()
+    own = resolve_owner(owner, ws, infer=lp.current_user)
+    if not lp.person_exists(own.value):
+        raise ValidationError(f"Launchpad person or team '{own.value}' does not exist")
+
+    _heading("Removing Testing PPAs")
+    _field("package", pkg.value, pkg.origin)
+    _field("lp bug", bug.value, bug.origin)
+    _field("owner", own.value, own.origin)
+    _field(
+        "releases",
+        ", ".join(s.release.codename for s in selected),
+        "--release" if releases else "workspace",
+    )
+    if not dry_run:
+        click.secho(
+            "  WARNING: PPAs will be PERMANENTLY DELETED from Launchpad.",
+            fg="red",
+            bold=True,
+        )
+    click.echo()
+
+    provisioner = PpaProvisioner(lp, PpaDevTools(svc.runner, lp.credentials_text))
+    outcomes = []
+    for s in selected:
+        for target in build_targets(own.value, bug.value, pkg.value, s.release.codename):
+            outcome = provisioner.destroy(target, dry_run)
+            _print_outcome(outcome)
+            outcomes.append((s, outcome))
+
+    failed = sum(1 for _, o in outcomes if not o.status.ok)
+    if failed:
+        click.echo("\nSome PPAs could not be deleted. Rerun the command to retry.", err=True)
+    _exit_for(failed, len(outcomes))
+
+
 def main() -> None:
     cli(prog_name="sru")

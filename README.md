@@ -4,9 +4,9 @@
 Update: setting up a per-bug workspace with sources for each release, creating
 testing PPAs, and uploading source packages to them.
 
-Current scope: `sru init`, `sru config`, `sru ppa create`, `sru ppa upload`.
-`sru` never comments on bugs, changes bug status, sponsors uploads to Ubuntu,
-or deletes Launchpad resources.
+Current scope: `sru init`, `sru config`, `sru ppa create`, `sru ppa clean`,
+`sru ppa upload`. `sru` never comments on bugs, changes bug status, or
+sponsors uploads to Ubuntu.
 
 ## Prerequisites
 
@@ -17,6 +17,7 @@ or deletes Launchpad resources.
 | `init --source git` (default) | git, git-ubuntu | `sudo snap install --classic git-ubuntu` |
 | `init --source archive` | pull-lp-source | `sudo apt install ubuntu-dev-tools` |
 | `ppa create` | ppa-dev-tools (`ppa`) | `sudo snap install ppa-dev-tools` |
+| `ppa clean` | ppa-dev-tools (`ppa`) | `sudo snap install ppa-dev-tools` |
 | `ppa upload` | dput (dput-ng or classic dput) | `sudo apt install dput-ng` |
 
 Other prerequisites:
@@ -257,7 +258,20 @@ architectures in the PPA command will be attempted on creation.
 **Repeatable.** Existing PPAs are reused and reconciled: missing architectures
 are added (enabled ones are never removed), and a wrong main-archive
 dependency is replaced. ppa-dev-tools can only *add* a dependency, so removal
-is done through launchpadlib. PPAs are never deleted.
+is done through launchpadlib. PPAs are never deleted automatically.
+
+**Cleaning PPAs.** When testing PPAs are no longer needed, use `sru ppa clean`
+to remove them:
+
+```sh
+sru ppa clean                   # remove all PPAs for configured releases
+sru ppa clean --release n       # remove PPAs only for noble
+sru ppa clean --dry-run         # show what would be deleted
+```
+
+This permanently deletes the PPAs from Launchpad. Use `--dry-run` to preview
+the deletion before confirming. All options (package, lp bug, owner, release)
+work the same way as with `sru ppa create`.
 
 **Ownership.** The owner comes from `--owner`, then `launchpad.owner`, then
 the owner of PPAs already recorded in `.sru.toml`, then your authenticated

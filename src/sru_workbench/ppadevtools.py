@@ -62,6 +62,10 @@ class PpaDevTools:
     def set_pocket_command(target: PpaTarget, pocket: str) -> list[str]:
         return ["ppa", "set", target.address, "--pocket", pocket]
 
+    @staticmethod
+    def destroy_command(target: PpaTarget) -> list[str]:
+        return ["ppa", "destroy", target.address]
+
     def run(self, cmd: Sequence[str]) -> CommandResult:
         # Passed by environment so the secret never appears on a command line.
         env = {CREDENTIALS_ENV: self.credentials()} if self.credentials else None
