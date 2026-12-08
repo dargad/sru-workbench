@@ -1,0 +1,41 @@
+[project]
+name = "sru-workbench"
+version = "0.1.0"
+description = "Automate Ubuntu Stable Release Update workspaces, testing PPAs and source uploads"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+dependencies = [
+    "click>=8.1",
+    "python-debian>=0.1.49",
+    # launchpadlib only imports keyring when logging in, and declares it as an
+    # optional extra; without it every authenticated call fails.
+    "launchpadlib[keyring]>=1.11",
+]
+
+[project.scripts]
+sru = "sru_workbench.cli:main"
+
+[tool.poetry]
+packages = [{ include = "sru_workbench", from = "src" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0"
+ruff = ">=0.6"
+
+[build-system]
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["live: uses real tools and Launchpad; needs SRU_LIVE=1"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["E501"]  # line length is left to ruff format
