@@ -435,7 +435,7 @@ def ppa_upload(ctx, changes, baseline, lp_bug, release, owner, force, dry_run):
 @click.pass_context
 def ppa_clean(ctx, package, releases, lp_bug, owner, dry_run):
     """Remove release and proposed baseline PPAs for each release.
-    
+
     This permanently deletes the PPAs from Launchpad. Use with caution.
     """
     svc = _services(ctx)
