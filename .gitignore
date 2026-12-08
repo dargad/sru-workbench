@@ -10,9 +10,34 @@ __pycache__/
 *.pyo
 *.so
 .env
+.env.*
 .venv
 venv/
 *.egg-info
 .tox/
 .mypy_cache/
 .DS_Store
+
+# Credentials and secrets
+.pypirc
+credentials.json
+secrets.json
+*.key
+*.pem
+*.pfx
+.aws/
+.azure/
+.gcp/
+.ssh/
+
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS specific
+.DS_Store
+Thumbs.db
+
