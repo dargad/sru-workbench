@@ -3,8 +3,28 @@ name = "sru-workbench"
 version = "0.1.0"
 description = "Automate Ubuntu Stable Release Update workspaces, testing PPAs and source uploads"
 readme = "README.md"
-license = "GPL-3.0-or-later"
+license = { text = "GPL-3.0-or-later" }
 requires-python = ">=3.11"
+authors = [
+    { name = "Ubuntu Developers", email = "ubuntu-devel-discuss@lists.ubuntu.com" }
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Archiving :: Mirroring",
+    "Topic :: System :: Software Distribution",
+]
+keywords = ["ubuntu", "sru", "stable-release-update", "ppa", "launchpad"]
 dependencies = [
     "click>=8.1",
     "python-debian>=0.1.49",
@@ -12,6 +32,12 @@ dependencies = [
     # optional extra; without it every authenticated call fails.
     "launchpadlib[keyring]>=1.11",
 ]
+
+[project.urls]
+Homepage = "https://github.com/ubuntu/sru-workbench"
+Documentation = "https://github.com/ubuntu/sru-workbench/blob/main/README.md"
+Repository = "https://github.com/ubuntu/sru-workbench.git"
+Issues = "https://github.com/ubuntu/sru-workbench/issues"
 
 [project.scripts]
 sru = "sru_workbench.cli:main"
