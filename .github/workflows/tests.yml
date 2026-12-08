@@ -73,8 +73,23 @@ jobs:
       
       - name: Verify distribution contents
         run: |
-          python3 -c "import zipfile; z = zipfile.ZipFile('dist/sru_workbench-*.whl'); print('Wheel contents:'); print('\n'.join(z.namelist()[:10]))"
-          python3 -c "import tarfile; t = tarfile.open('dist/sru_workbench-*.tar.gz'); print('\nSdist contents:'); print('\n'.join(t.getnames()[:10]))"
+          python3 << 'EOF'
+          import zipfile
+          import tarfile
+          import glob
+          
+          wheel = glob.glob('dist/sru_workbench-*.whl')[0]
+          print(f'Wheel: {wheel}')
+          with zipfile.ZipFile(wheel) as z:
+              print('Wheel contents:')
+              print('\n'.join(z.namelist()[:10]))
+          
+          sdist = glob.glob('dist/sru_workbench-*.tar.gz')[0]
+          print(f'\nSdist: {sdist}')
+          with tarfile.open(sdist) as t:
+              print('Sdist contents:')
+              print('\n'.join(t.getnames()[:10]))
+          EOF
       
       - name: Store the distribution packages
         uses: actions/upload-artifact@v4
